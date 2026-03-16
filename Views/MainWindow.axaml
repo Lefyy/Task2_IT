@@ -1,20 +1,122 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Task2.ViewModels"
+        xmlns:models="using:Task2.Models"
+        xmlns:primitives="clr-namespace:Avalonia.Controls.Primitives;assembly=Avalonia.Controls"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Task2.Views.MainWindow"
+        x:Name="RootWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/avalonia-logo.ico"
         Title="Task2">
 
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainWindowViewModel/>
     </Design.DataContext>
 
-    <TextBlock Text="{Binding Greeting}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <Grid Margin="20" ColumnDefinitions="Auto,24,*" RowDefinitions="Auto,*">
+        <TextBlock Grid.Row="0"
+                   Grid.ColumnSpan="3"
+                   Text="Учебное приложение: фигуры на шахматной доске"
+                   FontSize="20"
+                   FontWeight="Bold"
+                   Margin="0,0,0,12" />
+
+        <Border Grid.Row="1"
+                Grid.Column="0"
+                BorderBrush="#333"
+                BorderThickness="2"
+                Width="520"
+                Height="520">
+            <ItemsControl ItemsSource="{Binding BoardCells}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <primitives:UniformGrid Rows="8" Columns="8" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:BoardCellViewModel">
+                        <Button Padding="0"
+                                Margin="0"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch"
+                                Command="{Binding #RootWindow.((vm:MainWindowViewModel)DataContext).SelectCellCommand}"
+                                CommandParameter="{Binding}">
+                            <Border Background="{Binding CellBackground}"
+                                    BorderBrush="{Binding CellBorderBrush}"
+                                    BorderThickness="{Binding CellBorderThickness}">
+                                <Grid>
+                                    <TextBlock Text="{Binding PieceSymbol}"
+                                               FontSize="34"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding PositionLabel}"
+                                               FontSize="10"
+                                               Margin="4"
+                                               HorizontalAlignment="Left"
+                                               VerticalAlignment="Top"
+                                               Opacity="0.6" />
+                                </Grid>
+                            </Border>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+
+        <StackPanel Grid.Row="1" Grid.Column="2" Spacing="10">
+            <TextBlock Text="Управление" FontSize="16" FontWeight="SemiBold" />
+
+            <TextBlock Text="Фигура:" />
+            <ComboBox Width="280"
+                      ItemsSource="{Binding Pieces}"
+                      SelectedItem="{Binding SelectedPiece}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:ChessPiece">
+                        <TextBlock Text="{Binding Description}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Колонка (A-H)" />
+                    <TextBox Width="80" Text="{Binding TargetColumn}" />
+                </StackPanel>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Строка (1-8)" />
+                    <TextBox Width="80" Text="{Binding TargetRow}" />
+                </StackPanel>
+            </StackPanel>
+
+            <Button Content="Сделать ход по полям выше"
+                    Width="220"
+                    Command="{Binding MoveSelectedPieceCommand}" />
+
+            <TextBlock Text="Или кликните: сначала по фигуре, затем по целевой клетке."
+                       TextWrapping="Wrap"
+                       MaxWidth="320"
+                       Opacity="0.8" />
+
+            <Border BorderThickness="1" Padding="10" Margin="0,8,0,0">
+                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+            </Border>
+
+            <TextBlock Text="Текущие фигуры:" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <ItemsControl ItemsSource="{Binding Pieces}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:ChessPiece">
+                        <TextBlock Text="{Binding Description}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </Grid>
+
 
 </Window>
